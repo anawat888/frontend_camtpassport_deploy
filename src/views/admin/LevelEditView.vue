@@ -2,16 +2,20 @@
 import { useRoute,useRouter } from 'vue-router';
 import {computed,onMounted} from 'vue';
 import { ref } from 'vue';
-import type {Level} from '@/types/level'
 import LevelService from '@/services/LevelService';
 import type { LevelDTO } from '@/types/level';
-
+import type { LevelBenefitDTO } from '@/types/level';
 const route = useRoute()
 const router = useRouter()
 
-onMounted(async()=>{
+async function reloadLevel(){
     const response = await LevelService.getLevel(Number(route.params.id))
     level.value = response.data
+    
+}
+
+onMounted(async()=>{
+    await reloadLevel()
     if(level.value){
         form.value={...level.value}
     }
@@ -27,6 +31,24 @@ async function saveLevel(){
 }
 function backToDetail(){
     router.push({name:'admin-level',params:{id: route.params.id}})
+}
+
+const newBenefit = ref({ title: '', description: '' })
+async function addNewBenefit(){
+    await LevelService.addBenefit(Number(route.params.id),
+    newBenefit.value.title, 
+    newBenefit.value.description)
+    newBenefit.value.title = ''
+    newBenefit.value.description = ''
+    await reloadLevel()
+}
+async function saveBenefit(benefit: LevelBenefitDTO){
+    await LevelService.updateBenefit(benefit)
+    await reloadLevel()
+}
+async function removeBenefit(id: number){
+    await LevelService.deleteBenefit(id)
+    await reloadLevel()
 }
 
 </script>
@@ -54,6 +76,20 @@ function backToDetail(){
                         <button class="px-5 py-2 bg-blue-600 text-white hover:bg-blue-500 font-medium rounded-xl" @click="saveLevel">Save</button>
                         <button class="px-5 py-2 bg-zinc-800 text-white hover:bg-zinc-700 font-medium rounded-xl" @click="backToDetail">Cancel</button>
                     </div>
+            </div>
+            <div class="bg-zinc-900 p-6 space-y-4 mt-6 border border-zinc-800 rounded-xl">
+                <h2 class="text-white text-lg">Benefits</h2>
+                <div v-for="b in level.benefits" :key="b.id" class="flex items-center gap-3">
+                    <input type="text" v-model="b.title" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <input type="text" v-model="b.description" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <button class="px-3 py-1 bg-red-600 text-white hover:bg-red-500 font-medium rounded-xl" @click="removeBenefit(b.id)">Delete</button>
+                    <button class="px-3 py-1 bg-blue-600 text-white hover:bg-blue-500 font-medium rounded-xl" @click="saveBenefit(b)">Save</button>
+                </div>
+                <div class="flex items-center gap-3 pt-4">
+                    <input type="text" v-model="newBenefit.title" placeholder="New benefit title" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <input type="text" v-model="newBenefit.description" placeholder="New benefit description" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <button class="px-3 py-1 bg-green-600 text-white hover:bg-green-500 font-medium rounded-xl" @click="addNewBenefit">Add Benefit</button>
+                </div>
             </div>
         </div>
         <div v-else>

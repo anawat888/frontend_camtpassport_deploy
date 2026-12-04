@@ -1,5 +1,5 @@
 import apiClient from './AxiosClient'
-import type {LevelDTO} from '@/types/level'
+import type {LevelBenefitDTO, LevelDTO} from '@/types/level'
 import type { AxiosResponse } from 'axios'
 
 export default {
@@ -12,5 +12,16 @@ export default {
   updateLevel(level: LevelDTO): Promise<AxiosResponse<LevelDTO>> {
     return apiClient.put<LevelDTO>('/admin/levels/' + level.id, level)
   },
+  addBenefit(levelId: number, title: string, description: string): Promise<AxiosResponse<LevelBenefitDTO>> {
+    return apiClient.post<LevelBenefitDTO>('/admin/levels/' + levelId + '/benefits' , {title, description})
+  },
+
+  updateBenefit(benefit: LevelBenefitDTO): Promise<AxiosResponse<LevelBenefitDTO>> {
+    return apiClient.put<LevelBenefitDTO>('/admin/benefits/' + benefit.id, benefit)
+  },
+
+  deleteBenefit(id: number): Promise<AxiosResponse<string>> {
+    return apiClient.delete<string>('/admin/benefits/' + id)
+  }
 
 }
