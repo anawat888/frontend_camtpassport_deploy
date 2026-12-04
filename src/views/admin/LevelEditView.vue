@@ -1,30 +1,28 @@
 <script setup lang="ts">
 import { useRoute,useRouter } from 'vue-router';
 import {computed,onMounted} from 'vue';
-import { useLevelStore } from '@/stores/level';
 import { ref } from 'vue';
 import type {Level} from '@/types/level'
+import LevelService from '@/services/LevelService';
+import type { LevelDTO } from '@/types/level';
 
 const route = useRoute()
 const router = useRouter()
-const levelStore = useLevelStore()
+
 onMounted(async()=>{
-    if(!levelStore.isLoaded){
-        await levelStore.loadData()
-    }
+    const response = await LevelService.getLevel(Number(route.params.id))
+    level.value = response.data
     if(level.value){
         form.value={...level.value}
     }
 })
-const level = computed(()=> levelStore.getLevelById(Number(route.params.id)))
-const emptyLevel: Level ={
-    id:0, name:'',pass_score: 0, description:'',
+const level = ref<LevelDTO | null>(null)
+const emptyLevel: LevelDTO ={
+    id:0, name:'',passScore: 0, description:'',  benefits: [], serviceItems: []
 } 
-const form = ref(
-    level.value? {...level.value}:{...emptyLevel}
-);
-function saveLevel(){
-    levelStore.updateLevel(form.value)
+const form = ref<LevelDTO>({...emptyLevel})
+async function saveLevel(){
+    await LevelService.updateLevel(form.value)
     backToDetail()
 }
 function backToDetail(){
@@ -44,7 +42,7 @@ function backToDetail(){
 
                 <div class="flex items-center">
                     <span class="text-zinc-400 w-32">Pass Score</span>
-                    <input class="bg-zinc-950 border border-zinc-700 px-3 py-2 text-white hover:border-zinc-500 rounded-xl outline-none" type="number" v-model.number="form.pass_score"/>
+                    <input class="bg-zinc-950 border border-zinc-700 px-3 py-2 text-white hover:border-zinc-500 rounded-xl outline-none" type="number" v-model.number="form.passScore"/>
                 </div>
 
                 <div class="flex items-center">

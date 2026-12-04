@@ -9,6 +9,8 @@ export default {
   getLevel(id: number): Promise<AxiosResponse<LevelDTO>> {
     return apiClient.get<LevelDTO>('/admin/levels/' + id)
   },
-  
+  updateLevel(level: LevelDTO): Promise<AxiosResponse<LevelDTO>> {
+    return apiClient.put<LevelDTO>('/admin/levels/' + level.id, level)
+  },
 
 }
