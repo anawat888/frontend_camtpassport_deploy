@@ -17,6 +17,9 @@ const router = createRouter({
           path: 'users',
           name: 'admin-users',
           component: () => import('../views/admin/UserListView.vue'),
+          props: (route) => ({
+            page: parseInt((route.query.page?.toString()) || '1'),
+          }),
         },
         {
           path:'users/:id',
