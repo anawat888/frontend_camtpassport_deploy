@@ -14,11 +14,13 @@ export interface User {
 }
 
 export interface RegisterForm {
+  username: string
+  password: string
   name: string
   surname: string
   email: string
-  password: string
   province: string
+  image: string
 }
 
 export interface UserDTO{

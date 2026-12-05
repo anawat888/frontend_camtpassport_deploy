@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import AuthService from '@/services/AuthService'
 import UserService from '@/services/UserService'
-import type { AuthResponse, LoginForm, UserDTO } from '@/types/user'
+import type { AuthResponse, LoginForm, RegisterForm, UserDTO } from '@/types/user'
 
 const TOKEN_KEY = 'access_token'
 const USER_KEY = 'user'
@@ -26,6 +26,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login(form: LoginForm) {
     const response = await AuthService.login(form)
+    saveSession(response.data)
+  }
+
+  async function register(form: RegisterForm) {
+    const response = await AuthService.register(form)
     saveSession(response.data)
   }
 
@@ -64,6 +69,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     homeRoute,
     login,
+    register,
     fetchCurrentUser,
     logout,
     setCurrentUser,
