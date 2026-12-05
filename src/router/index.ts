@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useAuthStore } from '@/stores/auth'
-
+import AdminUserService from '@/services/AdminUserService'
 import { userRoutes } from './routes/user.routes'
 
 const router = createRouter({
@@ -25,16 +25,14 @@ const router = createRouter({
           path:'users/:id',
           name: 'admin-user',
           component: () => import('../views/admin/UserLayout.vue'), 
-          beforeEnter: async(to)=>{
+          beforeEnter: (to)=>{
+            const id = parseInt(to.params.id as string)
             const userStore = useUserStore()
-            if(!userStore.isLoaded){
-              await userStore.loadUsers()
-            }
-            const user = userStore.users.find((u)=> u.id === Number(to.params.id))
-            if (!user){
-              return {name:'admin-users'}
-            }
-            userStore.setCurrentUser(user)
+            return AdminUserService.getUser(id).then((response) => {
+              userStore.setCurrentUser(response.data)
+            }).catch(()=>{
+              return { name: 'admin-users' }
+            })
           },
           children:[{
             path:'',
