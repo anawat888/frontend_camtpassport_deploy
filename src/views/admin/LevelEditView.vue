@@ -5,6 +5,7 @@ import { ref } from 'vue';
 import LevelService from '@/services/LevelService';
 import type { LevelDTO } from '@/types/level';
 import type { LevelBenefitDTO } from '@/types/level';
+import type { LevelServiceItemDTO } from '@/types/level';
 const route = useRoute()
 const router = useRouter()
 
@@ -51,6 +52,24 @@ async function removeBenefit(id: number){
     await reloadLevel()
 }
 
+const newServiceItem = ref({ name: '', description: '' })
+async function addNewServiceItem(){
+    await LevelService.addServiceItem(Number(route.params.id),
+    newServiceItem.value.name, 
+    newServiceItem.value.description)
+    newServiceItem.value.name = ''
+    newServiceItem.value.description = ''
+    await reloadLevel()
+}
+async function saveServiceItem(serviceItem: LevelServiceItemDTO){
+    await LevelService.updateServiceItem(serviceItem)
+    await reloadLevel()
+}
+async function removeServiceItem(id: number){
+    await LevelService.deleteServiceItem(id)
+    await reloadLevel()
+}
+
 </script>
 <template>
     <div class="px-10 pt-3">
@@ -89,6 +108,19 @@ async function removeBenefit(id: number){
                     <input type="text" v-model="newBenefit.title" placeholder="New benefit title" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
                     <input type="text" v-model="newBenefit.description" placeholder="New benefit description" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
                     <button class="px-3 py-1 bg-green-600 text-white hover:bg-green-500 font-medium rounded-xl" @click="addNewBenefit">Add Benefit</button>
+                </div>
+                
+                <h2 class="text-white text-lg">Service Items</h2>
+                <div v-for="si in level.serviceItems" :key="si.id" class="flex items-center gap-3">
+                    <input type="text" v-model="si.name" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <input type="text" v-model="si.description" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <button class="px-3 py-1 bg-red-600 text-white hover:bg-red-500 font-medium rounded-xl" @click="removeServiceItem(si.id)">Delete</button>
+                    <button class="px-3 py-1 bg-blue-600 text-white hover:bg-blue-500 font-medium rounded-xl" @click="saveServiceItem(si)">Save</button>
+                </div>
+                <div class="flex items-center gap-3 pt-4">
+                    <input type="text" v-model="newServiceItem.name" placeholder="New service item name" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <input type="text" v-model="newServiceItem.description" placeholder="New service item description" class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 text-white hover:border-zinc-500 rounded-xl outline-none"/>
+                    <button class="px-3 py-1 bg-green-600 text-white hover:bg-green-500 font-medium rounded-xl" @click="addNewServiceItem">Add Service Item</button>
                 </div>
             </div>
         </div>
