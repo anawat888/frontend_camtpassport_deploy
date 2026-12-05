@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import  { useUserStore } from '@/stores/user';
-import type { User } from '@/types/user';
+import type { UserDTO } from '@/types/user';
 import { useRouter } from 'vue-router';
-
+import AdminUserService from '@/services/AdminUserService';
 const userStore = useUserStore();
 const router = useRouter();
 
 
-const emptyUser: User = {
+const emptyUser: UserDTO = {
     id: 0,
     username:'',
     name: '',
@@ -18,13 +18,17 @@ const emptyUser: User = {
     province: '',
     status: 'Active',
     image:'',
-    badges:[],
+    levelName:'',
+    roles: [],
 
 }
 
 const form = ref(userStore.currentUser ? {...userStore.currentUser} : {...emptyUser});
-const saveUser = () => {
-    userStore.updateUser({...form.value});
+const saveUser = async () => {
+    const user = form.value;
+    await AdminUserService.updateUser(user.id, user.name, user.surname, user.email, user.province, user.level);
+    const response = await AdminUserService.updateStatus(user.id, user.status === 'Active');
+    userStore.setCurrentUser(response.data);
     router.push({name:'admin-user-info'});
 }
 const cancelEdit = () => {

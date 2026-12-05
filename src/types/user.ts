@@ -20,3 +20,17 @@ export interface RegisterForm {
   password: string
   province: string
 }
+
+export interface UserDTO{
+  id: number
+  level: number
+  username: string
+  name: string
+  surname: string
+  email: string
+  province: string
+  status: UserStatus
+  image: string
+  levelName: string
+  roles: string[]
+}
