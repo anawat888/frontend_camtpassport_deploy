@@ -86,7 +86,7 @@ const router = createRouter({
       path: '/exam-result',
       name: 'exam-result',
       component: () => import('../views/exam/ExamResultView.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, userOnly: true },
     },
     {
       path: '/learning',
@@ -94,30 +94,40 @@ const router = createRouter({
       component: () => import('../views/eLearning/eLearningView.vue'),
       meta: { requiresAuth: true, userOnly: true },
     },
+    {
+      path: '/404/:resource',
+      name: '404-resource-view',
+      component: () => import('../views/NotFoundView.vue'),
+      props: true,
+    },
+    {
+      path: '/network-error',
+      name: 'network-error-view',
+      component: () => import('../views/NetworkErrorView.vue'),
+    },
 
     ...userRoutes,
   ],
 })
 
 router.beforeEach((to) => {
+  const authStore = useAuthStore()
 
-  if(!to.meta.requiresAuth){
+  if (to.meta.guestOnly && authStore.isLoggedIn) {
+    return authStore.homeRoute
+  }
+  if (!to.meta.requiresAuth) {
     return true
   }
-  const authStore = useAuthStore()
-  const currentUser = authStore.currentUser
-
-  if (!authStore.isLoggedIn || !currentUser) {
+  if (!authStore.isLoggedIn) {
     return { name: 'login' }
   }
   if (to.meta.adminOnly && !authStore.isAdmin) {
-    return { name: 'user-profile', params: { id: currentUser.id } }
+    return authStore.homeRoute
   }
-
-  if(to.meta.userOnly && authStore.isAdmin){
-    return {name:'admin-users'}
+  if (to.meta.userOnly && authStore.isAdmin) {
+    return authStore.homeRoute
   }
-
   return true
 })
 
