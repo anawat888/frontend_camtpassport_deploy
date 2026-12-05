@@ -2,6 +2,7 @@
 import { onMounted, watch } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { isAxiosError } from 'axios'
 import ProfileMenu from '@/components/ProfileMenu.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useMessageStore } from '@/stores/message'
@@ -17,9 +18,19 @@ const linkClass =
   'border-b-2 border-transparent px-3 py-3 text-sm whitespace-nowrap text-zinc-400 transition hover:text-zinc-200'
 const activeClass = 'border-blue-500 text-white'
 
-onMounted(() => authStore.fetchCurrentUser())
+async function load(action: () => Promise<void>) {
+  try {
+    await action()
+  } catch (error) {
+    if (isAxiosError(error) && !error.response) {
+      router.push({ name: 'network-error-view' })
+    }
+  }
+}
 
-watch(() => currentUser.value?.level, () => profileStore.loadLevel(), { immediate: true })
+onMounted(() => load(authStore.fetchCurrentUser))
+
+watch(() => currentUser.value?.level, () => load(profileStore.loadLevel), { immediate: true })
 
 async function handleLogout() {
   await authStore.logout()
