@@ -17,9 +17,7 @@ onMounted(() => {
   }
 
   if (result.levelUpgraded) {
-    // ชั่วคราว: auth store ยังเป็นเวอร์ชัน mock ที่ไม่มี fetchCurrentUser
-    // currentLevelId คือ level ใหม่ ดังนั้น level ที่เพิ่งสอบผ่านคือ currentLevelId - 1
-    authStore.upgradeLevel(result.currentLevelId - 1)
+    authStore.fetchCurrentUser()
   }
 
   examStore.markResultRecorded()
