@@ -1,26 +1,25 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { computed,onMounted,ref } from 'vue';
-import { useLevelStore } from '@/stores/level';
+import LevelService from '@/services/LevelService';
+import type { LevelDTO } from '@/types/level';
 
 const route = useRoute();
-const levelStore=useLevelStore()
 const isLoading = ref(false)
 onMounted(async()=>{
     isLoading.value = true
     try{
-        if(!levelStore.isLoaded){
-            await levelStore.loadData()
-        }
-    } finally {
+        const response = await LevelService.getLevel(levelId.value)
+        level.value = response.data
+    }
+    finally {
         isLoading.value = false
     }
 })
 
 const levelId = computed(()=>Number(route.params.id))
-const level = computed(()=>levelStore.getLevelById(levelId.value))
-const benefits = computed(()=>levelStore.getBenefitsByLevel(levelId.value))
-const services = computed(()=> levelStore.getServicesByLevel(levelId.value))
+const level = ref<LevelDTO | null>(null)
+
 </script>
 
 <template>
@@ -30,7 +29,7 @@ const services = computed(()=> levelStore.getServicesByLevel(levelId.value))
         <div v-else-if="level" class="mt-4">
             <div class="flex items-center gap-3">
                 <h1 class="text-white text-2xl">{{ level.name }}</h1>
-                <span class="px-2.5 py-0.5 bg-blue-600 text-white text-xs rounded-xl">Pass: {{ level.pass_score }}</span>
+                <span class="px-2.5 py-0.5 bg-blue-600 text-white text-xs rounded-xl">Pass: {{ level.passScore }}</span>
             </div>
             
             <div class="grid grid-cols-2 gap-4 mt-6 pb-5">
@@ -39,13 +38,13 @@ const services = computed(()=> levelStore.getServicesByLevel(levelId.value))
                     <p class="text-white pb-4">{{ level.description }}</p>
                     <div class="pb-3 text-white">Benefits</div>
                     <ul class="text-zinc-300 space-y-1">
-                        <li v-for="b in benefits" :key="b.id">- {{ b.title }}: {{ b.description }}</li>
+                        <li v-for="b in level.benefits" :key="b.id">- {{ b.title }}: {{ b.description }}</li>
                     </ul>
                 </div>
                 <div class="bg-zinc-900 p-5 border border-zinc-800 rounded-xl">
                     <div class="pb-3 text-white">Services</div>
                     <ul class="text-zinc-300 space-y-1">
-                        <li v-for="s in services" :key="s.id">- {{ s.name }}: {{ s.description }}</li>
+                        <li v-for="s in level.serviceItems" :key="s.id">- {{ s.name }}: {{ s.description }}</li>
                     </ul>
                     
                 </div>
