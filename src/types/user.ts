@@ -46,3 +46,11 @@ export interface AuthResponse {
   token: string
   user: UserDTO
 }
+
+export interface UserUpdateForm {
+  name: string
+  surname: string
+  email: string
+  province: string
+  image: string
+}
