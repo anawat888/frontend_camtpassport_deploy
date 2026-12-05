@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import type { User } from '@/types/user'
+import type { UserDTO } from '@/types/user'
 
 defineProps<{
-  user: User
+  user: UserDTO
 }>()
 
 const emit = defineEmits<{
