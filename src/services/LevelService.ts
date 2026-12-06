@@ -2,7 +2,7 @@ import apiClient from './AxiosClient'
 import type { AxiosResponse } from 'axios'
 import type { LevelBenefitDTO, LevelDTO, LevelServiceItemDTO } from '@/types/level'
 
-const BASE = '/admin'
+const BASE = '/api/v1/admin'
 
 export default {
   getLevels(): Promise<AxiosResponse<LevelDTO[]>> {
