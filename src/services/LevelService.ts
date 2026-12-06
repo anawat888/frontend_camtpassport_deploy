@@ -2,7 +2,7 @@ import apiClient from './AxiosClient'
 import type { AxiosResponse } from 'axios'
 import type { LevelBenefitDTO, LevelDTO, LevelServiceItemDTO } from '@/types/level'
 
-const BASE = '/api/v1/admin'
+const BASE = '/admin'
 
 export default {
   getLevels(): Promise<AxiosResponse<LevelDTO[]>> {
@@ -11,6 +11,11 @@ export default {
 
   getLevel(id: number): Promise<AxiosResponse<LevelDTO>> {
     return apiClient.get<LevelDTO>(BASE + '/levels/' + id)
+  },
+
+  // ฝั่ง user: level ปัจจุบันของตัวเองพร้อม benefits และ services (ไม่อยู่ใต้ /admin)
+  getMyLevel(): Promise<AxiosResponse<LevelDTO>> {
+    return apiClient.get<LevelDTO>('/api/v1/user/level')
   },
 
   updateLevel(level: LevelDTO): Promise<AxiosResponse<LevelDTO>> {
