@@ -5,6 +5,7 @@ import paginationNav from '@/components/PaginationNav.vue'
 import UserCard from '@/components/UserCard.vue'
 import AdminUserService from '@/services/AdminUserService'
 import type { UserDTO } from '@/types/user'
+import BaseSelect from '@/components/BaseSelect.vue'
 
 
 
@@ -48,7 +49,21 @@ const search = ref((route.query.search as string) || '')
 const level=ref((route.query.level as string) ||'')
 const province= ref((route.query.province as string)||'')
 
-const provinces = ['Chiang Mai', 'Bangkok', 'Phuket', 'Khon Kaen', 'Songkhla', 'Nakhon Ratchasima']
+const levelOptions = [
+    { id: '1', name: 'Level 1' },
+    { id: '2', name: 'Level 2' },
+    { id: '3', name: 'Level 3' },
+    { id: '4', name: 'Level 4' },
+]
+
+const provinceOptions = [
+    { id: 'Chiang Mai', name: 'Chiang Mai' },
+    { id: 'Bangkok', name: 'Bangkok' },
+    { id: 'Phuket', name: 'Phuket' },
+    { id: 'Khon Kaen', name: 'Khon Kaen' },
+    { id: 'Songkhla', name: 'Songkhla' },
+    { id: 'Nakhon Ratchasima', name: 'Nakhon Ratchasima' },
+]
 
 
 function updateFilter(){
@@ -79,18 +94,9 @@ function goToUser(id: number){
                 
             </div>
             
-            <select v-model="level" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl">
-                <option value="">Level</option>
-                <option value="1">Level 1</option>
-                <option value="2">Level 2</option>
-                <option value="3">Level 3</option>
-                <option value="4">Level 4</option>
-            </select>
+            <BaseSelect v-model="level" :options="levelOptions" placeholder="Level" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl" />
 
-            <select v-model="province" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl">
-                <option value="">All Province</option>
-                <option v-for="prov in provinces" :key="prov" :value="prov">{{ prov }}</option>
-            </select>
+            <BaseSelect v-model="province" :options="provinceOptions" placeholder="All Province" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl" />
         
         </div>
         <div class="bg-zinc-900 mt-6 overflow-hidden">
