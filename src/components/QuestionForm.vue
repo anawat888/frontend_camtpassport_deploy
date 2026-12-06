@@ -20,7 +20,7 @@ const emit = defineEmits<{
 const { errors, handleSubmit, resetForm, setValues } = useForm({
   validationSchema: questionSchema,
   initialValues: {
-    levelId: '',
+    levelId: '' as number | '',
     question: '',
     choices: ['', '', '', ''],
     correctAnswer: '',
