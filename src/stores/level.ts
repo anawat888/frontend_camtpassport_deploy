@@ -1,7 +1,30 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import * as yup from 'yup'
 import type { Benefit, Level, Service } from '@/types/level'
 import DataService from '@/services/DataService'
+
+// Yup schema ของฟอร์ม level / benefit / service
+export const levelSchema = yup.object({
+  name: yup.string().required('Level name is required'),
+  passScore: yup
+    .number()
+    .typeError('Pass score must be a number')
+    .min(0, 'Pass score must be at least 0')
+    .max(100, 'Pass score must not exceed 100')
+    .required('Pass score is required'),
+  description: yup.string().required('Description is required'),
+})
+
+export const benefitSchema = yup.object({
+  title: yup.string().required('Title is required'),
+  description: yup.string().required('Description is required'),
+})
+
+export const serviceItemSchema = yup.object({
+  name: yup.string().required('Service name is required'),
+  description: yup.string().required('Description is required'),
+})
 
 export const useLevelStore = defineStore('level', () => {
   const levels = ref<Level[]>([])
@@ -29,12 +52,11 @@ export const useLevelStore = defineStore('level', () => {
     return services.value.filter((service) => service.level_id === levelId)
   }
 
-  function updateLevel(updatedLevel: Level){
-    const index=levels.value.findIndex((level)=>level.id === updatedLevel.id)
-    if (index!== -1){
-      levels.value[index]={...updatedLevel}
+  function updateLevel(updatedLevel: Level) {
+    const index = levels.value.findIndex((level) => level.id === updatedLevel.id)
+    if (index !== -1) {
+      levels.value[index] = { ...updatedLevel }
     }
-
   }
 
   return {
