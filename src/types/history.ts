@@ -1,8 +1,8 @@
+import type { LevelRef } from '@/types/exam'
 export interface ExamAttempt {
   id: number
-  user_id: number
-  level_id: number
+  level: LevelRef
   score: number
-  result: 'pass' | 'fail'
-  taken_at: string
+  passed: boolean
+  attemptedAt: string
 }
