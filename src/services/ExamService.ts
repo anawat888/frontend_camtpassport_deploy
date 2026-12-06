@@ -1,0 +1,15 @@
+import apiClient from './AxiosClient'
+import type { AxiosResponse } from 'axios'
+import type { ExamQuestion, ExamResult, ExamSubmit } from '@/types/exam'
+
+export default {
+  // ข้อสอบของ level ปัจจุบันของ user ที่ login อยู่
+  getExam(): Promise<AxiosResponse<ExamQuestion[]>> {
+    return apiClient.get<ExamQuestion[]>('/api/v1/user/exam')
+  },
+
+  // backend ตรวจคะแนน บันทึก attempt และอัปเกรด level ให้เองในครั้งเดียว
+  submitExam(submit: ExamSubmit): Promise<AxiosResponse<ExamResult>> {
+    return apiClient.post<ExamResult>('/api/v1/user/exam', submit)
+  },
+}
