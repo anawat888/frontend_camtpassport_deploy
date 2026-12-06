@@ -15,8 +15,8 @@ const LEVELS = [
       class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-20 lg:grid-cols-[1fr_400px]"
     >
       <div class="text-center lg:text-left">
-        <p class="text-sm font-medium tracking-wide text-blue-400 uppercase">CAMT Passport</p>
-        <h1 class="mt-3 text-4xl font-bold text-white sm:text-5xl">Level up your programming skills</h1>
+        <p class="text-sm font-medium tracking-wide text-blue-400 uppercase">Level up your programming skills</p>
+        <h1 class="mt-3 text-4xl font-bold text-white sm:text-5xl">CAMT Passport</h1>
         <p class="mx-auto mt-4 max-w-xl text-lg text-zinc-400 lg:mx-0">
           Study each level, pass the exam, and unlock new benefits and services as you grow.
         </p>
