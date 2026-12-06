@@ -21,14 +21,11 @@ export const useQuestionStore = defineStore('question', () => {
     const questions = ref<Question[]>([])
     const isLoaded = ref(false)
 
+    // ไม่จับ error ที่นี่ ให้หน้าที่เรียกใช้ try-catch เองเพื่อแสดงข้อความให้ user
     async function loadQuestions() {
-        try {
-            const response = await QuestionService.getQuestions()
-            questions.value = response.data
-            isLoaded.value = true
-        } catch (error) {
-            console.log(error)
-        }
+        const response = await QuestionService.getQuestions()
+        questions.value = response.data
+        isLoaded.value = true
     }
 
     function getQuestionsByLevel(levelId: number): Question[] {
