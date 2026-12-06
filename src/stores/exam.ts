@@ -8,22 +8,19 @@ export const useExamStore = defineStore('exam', () => {
   const currentIndex = ref(0)
   const userAnswers = ref<Record<number, string>>({})
   const result = ref<ExamResult | null>(null)
-
-  // level ที่กำลังสอบ ใช้ตอนหน้าผลสอบอัปเดต auth store และตอนกด Try again
-  const takenLevelId = ref<number | null>(null)
   const isResultRecorded = ref(false)
 
   const currentQuestion = computed(() => questions.value[currentIndex.value])
   const totalQuestion = computed(() => questions.value.length)
   const isLastQuestion = computed(() => currentIndex.value === questions.value.length - 1)
 
-  async function loadQuestion(levelId: number) {
+  // backend เลือกข้อสอบจาก level ปัจจุบันของผู้ใช้เอง ไม่ต้องส่ง level ไป
+  async function loadQuestion() {
     questions.value = []
     currentIndex.value = 0
     userAnswers.value = {}
     result.value = null
     isResultRecorded.value = false
-    takenLevelId.value = levelId
 
     const response = await ExamService.getExam()
     questions.value = response.data
@@ -45,7 +42,7 @@ export const useExamStore = defineStore('exam', () => {
     }
   }
 
-  // ส่งคำตอบให้ backend ตรวจ ผลที่ได้คือคะแนน ผ่าน/ไม่ผ่าน และอัปเกรด level แล้วหรือยัง
+  // backend ตรวจคะแนน บันทึก attempt และอัปเกรด level ให้ในครั้งเดียว
   async function submitExam(): Promise<ExamResult> {
     const response = await ExamService.submitExam({ answers: userAnswers.value })
     result.value = response.data
@@ -62,7 +59,6 @@ export const useExamStore = defineStore('exam', () => {
     currentIndex,
     userAnswers,
     result,
-    takenLevelId,
     isResultRecorded,
     markResultRecorded,
     currentQuestion,

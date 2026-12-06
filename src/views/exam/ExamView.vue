@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useExamStore } from '@/stores/exam'
-import { useAuthStore } from '@/stores/auth'
 
-const route = useRoute()
 const router = useRouter()
 const examStore = useExamStore()
-const authStore = useAuthStore()
-
-const levelId = Number(route.params.levelId)
 
 const isLoading = ref(true)
 const isSubmitting = ref(false)
@@ -18,7 +13,7 @@ const errorMessage = ref('')
 
 onMounted(async () => {
   try {
-    await examStore.loadQuestion(levelId)
+    await examStore.loadQuestion()
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
       errorMessage.value = 'There are no exam questions for your level yet.'
@@ -38,11 +33,6 @@ const allAnswered = computed(
 
 async function handleSubmit() {
   if (!allAnswered.value || isSubmitting.value) {
-    return
-  }
-
-  if (authStore.currentUser === null) {
-    router.push({ name: 'login' })
     return
   }
 
@@ -76,12 +66,12 @@ async function handleSubmit() {
       </p>
 
       <template v-else-if="examStore.currentQuestion">
-        <h1 class="text-2xl font-semibold text-white mb-1">Exam - Level {{ levelId }}</h1>
+        <h1 class="text-2xl font-semibold text-white mb-1">Level Exam</h1>
         <p class="text-slate-400 mb-6">
           Question {{ examStore.currentIndex + 1 }} of {{ examStore.totalQuestion }}
         </p>
 
-        <div class="bg-slate-800 border-slate-700 rounded-xl p-6 mb-6">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 mb-6">
           <h2 class="text-lg text-white mb-5">
             {{ examStore.currentQuestion.question }}
           </h2>
@@ -112,7 +102,7 @@ async function handleSubmit() {
           <button
             @click="examStore.previousQuestion()"
             :disabled="examStore.currentIndex === 0"
-            class="px-5 py-2.5 rounded-lg bg-zinc-800 border-slate-700 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700"
+            class="px-5 py-2.5 rounded-lg bg-zinc-800 border border-slate-700 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700"
           >
             Previous
           </button>
