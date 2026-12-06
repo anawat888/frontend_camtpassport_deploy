@@ -1,7 +1,21 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import * as yup from 'yup'
 import type { Question, NewQuestion } from '@/types/exam'
 import QuestionService from '@/services/QuestionService'
+
+// Yup schema ของฟอร์ม question
+// เฉลยให้เลือกจาก <select> ที่สร้างจาก choices ตรวจแค่ required
+export const questionSchema = yup.object({
+    levelId: yup.number().typeError('Please select a level').required('Please select a level'),
+    question: yup.string().required('Question is required'),
+    choices: yup
+      .array()
+      .of(yup.string().required('Choice cannot be empty'))
+      .min(2, 'At least 2 choices are required')
+      .required(),
+    correctAnswer: yup.string().required('Please select the correct answer'),
+})
 
 export const useQuestionStore = defineStore('question', () => {
     const questions = ref<Question[]>([])
