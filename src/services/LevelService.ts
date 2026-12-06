@@ -32,8 +32,8 @@ export default {
     return apiClient.put<LevelBenefitDTO>(BASE + '/benefits/' + benefit.id, benefit)
   },
 
-  deleteBenefit(id: number): Promise<AxiosResponse<string>> {
-    return apiClient.delete<string>(BASE + '/benefits/' + id)
+  deleteBenefit(id: number): Promise<AxiosResponse<void>> {
+    return apiClient.delete<void>(BASE + '/benefits/' + id)
   },
 
   addServiceItem(
@@ -51,7 +51,7 @@ export default {
     return apiClient.put<LevelServiceItemDTO>(BASE + '/services/' + serviceItem.id, serviceItem)
   },
 
-  deleteServiceItem(id: number): Promise<AxiosResponse<string>> {
-    return apiClient.delete<string>(BASE + '/services/' + id)
+  deleteServiceItem(id: number): Promise<AxiosResponse<void>> {
+    return apiClient.delete<void>(BASE + '/services/' + id)
   },
 }
