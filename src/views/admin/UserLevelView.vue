@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import {computed,onMounted} from 'vue'
+import { ref, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user';
-import { useHistoryStore } from '@/stores/history';
+import ExamService from '@/services/ExamService'
+import type { ExamAttempt } from '@/types/history'
 
 const userStore = useUserStore()
-const historyStore = useHistoryStore()
-onMounted(async () =>{
-    if (!historyStore.isLoaded){
-        await historyStore.loadHistory()
-    }
-})
-const examHistory = computed(()=>{
-    const user = userStore.currentUser;
-    if (user === null){
-        return []
-    }
-    return historyStore.getAttemptsByUser(user.id)
+const examHistory = ref<ExamAttempt[]>([])
+
+onMounted(() => {
+    const user = userStore.currentUser
+    if (user === null) return
+    ExamService.getUserHistory(user.id).then((response) => {
+        examHistory.value = response.data
+    })
 })
 </script>
 <template>
@@ -34,9 +31,9 @@ const examHistory = computed(()=>{
                 <span class="w-32"></span>
             </div>
             <div v-for="result in examHistory" :key="result.id" class="flex items-center py-2 text-white">
-                <span class="w-32">{{ result.level_id }}</span>
+                <span class="w-32">{{ result.level.name }}</span>
                 <span class="w-32">{{ result.score }}</span>
-                <span class="w-32" :class="result.result === 'pass' ? 'text-green-400' : 'text-red-400'">{{ result.result }}</span>
+                <span class="w-32" :class="result.passed ? 'text-green-400' : 'text-red-400'">{{ result.passed ? 'Pass' : 'Fail' }}</span>
             </div>
             <p class="text-zinc-500 py-4" v-if="examHistory.length === 0">No exam history.</p>
         </div>
