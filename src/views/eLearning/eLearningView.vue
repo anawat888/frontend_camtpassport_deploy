@@ -1,44 +1,71 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-import { mockLearningContent } from '@/mocks/learningContent'
+import { onMounted, ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import ElearningService from '@/services/ElearningService'
+import type { ElearningContent } from '@/types/elearning'
 
-const route = useRoute()
+const authStore = useAuthStore()
 
-const levelId = Number(route.params.levelId)
+const contents = ref<ElearningContent[]>([])
+const isLoading = ref(true)
+const errorMessage = ref('')
 
-const content = mockLearningContent.find((item) => item.level_id === levelId)
+// backend คืนเฉพาะเนื้อหาของ level ปัจจุบันของ user ที่ login อยู่
+// ไม่ต้องรับ levelId จาก URL และเนื้อหาจะเปลี่ยนเองเมื่อ user อัปเกรด level
+onMounted(async () => {
+  try {
+    const response = await ElearningService.getContents()
+    contents.value = response.data
+  } catch {
+    errorMessage.value = 'Cannot load the learning content. Please try again later.'
+  } finally {
+    isLoading.value = false
+  }
+})
 </script>
 
 <template>
   <div class="min-h-screen bg-zinc-900 flex flex-col items-center justify-center px-6 py-10">
-    <div v-if="content" class="w-full max-w-2xl">
-      <h1 class="text-2xl font-semibold text-white mb-6 text-center">
-        {{ content.title }}
-      </h1>
+    <p v-if="isLoading" class="text-slate-400">Loading...</p>
 
-      <div class="border border-slate-700 rounded-xl overflow-hidden bg-slate-800 p-3">
-        <div class="aspect-video">
-          <iframe
-            :src="content.youtube_url"
-            class="w-full h-full rounded-lg"
-            frameborder="0"
-            allow="
-              accelerometer;
-              autoplay;
-              clipboard-write;
-              encrypted-media;
-              gyroscope;
-              picture-in-picture;
-            "
-            allowfullscreen
-          >
-          </iframe>
+    <p v-else-if="errorMessage" class="text-red-400">{{ errorMessage }}</p>
+
+    <div v-else-if="contents.length > 0" class="w-full max-w-2xl space-y-8">
+      <div v-for="content in contents" :key="content.id">
+        <p v-if="authStore.currentUser" class="text-sm text-slate-400 mb-1 text-center">
+          Level {{ authStore.currentUser.level }}
+        </p>
+        <h1 class="text-2xl font-semibold text-white mb-2 text-center">
+          {{ content.title }}
+        </h1>
+        <p v-if="content.description" class="text-slate-400 mb-6 text-center">
+          {{ content.description }}
+        </p>
+
+        <div class="border border-slate-700 rounded-xl overflow-hidden bg-slate-800 p-3">
+          <div class="aspect-video">
+            <iframe
+              :src="content.videoUrl"
+              class="w-full h-full rounded-lg"
+              frameborder="0"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+              "
+              allowfullscreen
+            >
+            </iframe>
+          </div>
         </div>
       </div>
     </div>
 
     <div v-else class="bg-slate-800 border border-slate-700 rounded-xl p-8 text-center">
-      <p class="text-slate-400">No learning content found for this level.</p>
+      <p class="text-slate-400">The learning content for your level is coming soon.</p>
     </div>
 
     <div class="w-full max-w-2xl flex justify-between mt-6">
@@ -50,7 +77,7 @@ const content = mockLearningContent.find((item) => item.level_id === levelId)
       </RouterLink>
 
       <RouterLink
-        :to="{ name: 'exam', params: { levelId } }"
+        :to="{ name: 'exam' }"
         class="px-5 py-2.5 rounded-lg bg-green-500 text-white hover:bg-green-600"
       >
         Take Exam
