@@ -18,4 +18,10 @@ export default {
   getHistory(): Promise<AxiosResponse<ExamAttempt[]>> {
     return apiClient.get<ExamAttempt[]>('/api/v1/user/exam-history')
   },
+
+  // ฝั่ง admin: ประวัติสอบของ user คนหนึ่ง (ใช้ในแท็บ level + exam history)
+  getUserHistory(userId: number): Promise<AxiosResponse<ExamAttempt[]>> {
+    return apiClient.get<ExamAttempt[]>('/admin/users/' + userId + '/exam-history')
+  }
+
 }
