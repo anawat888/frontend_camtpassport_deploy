@@ -3,6 +3,7 @@ import { useUserStore } from '@/stores/user'
 import { useAuthStore } from '@/stores/auth'
 
 import { userRoutes } from './routes/user.routes'
+import AdminUserService from '@/services/AdminUserService'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -17,21 +18,23 @@ const router = createRouter({
           path: 'users',
           name: 'admin-users',
           component: () => import('../views/admin/UserListView.vue'),
+          props: (route) => ({
+            page: parseInt((route.query.page?.toString()) || '1'),
+          }),
         },
+        
         {
           path: 'users/:id',
           name: 'admin-user',
           component: () => import('../views/admin/UserLayout.vue'),
-          beforeEnter: async (to) => {
+          beforeEnter: (to) => {
+            const id = parseInt(to.params.id as string)
             const userStore = useUserStore()
-            if (!userStore.isLoaded) {
-              await userStore.loadUsers()
-            }
-            const user = userStore.users.find((u) => u.id === Number(to.params.id))
-            if (!user) {
+            return AdminUserService.getUser(id).then((response) => {
+              userStore.setCurrentUser(response.data)
+            }).catch(()=>{
               return { name: 'admin-users' }
-            }
-            userStore.setCurrentUser(user)
+            })
           },
           children: [
             {

@@ -3997,12 +3997,5 @@
         "url": "https://github.com/sponsors/sindresorhus"
       }
     }
-  },
-  "dependencies": {
-    "axios": "^1.22.0",
-    "pinia": "^4.1.0",
-    "vee-validate": "^4.15.1",
-    "vue-router": "^5.6.1",
-    "yup": "^1.7.1"
   }
 }
