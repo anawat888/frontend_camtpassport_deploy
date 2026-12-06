@@ -1,5 +1,7 @@
-export interface eLearningContent {
-  level_id: number
+// ตรงกับ ElearningContentDTO ของ backend
+export interface ElearningContent {
+  id: number
   title: string
-  youtube_url: string
+  description: string
+  videoUrl: string
 }
