@@ -8,6 +8,7 @@ const userStore = useUserStore();
 const router = useRouter();
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
+import BaseSelect from '@/components/BaseSelect.vue';
 
 const emptyUser: UserDTO = {
     id: 0,
@@ -25,6 +26,16 @@ const emptyUser: UserDTO = {
 }
 
 const user = userStore.currentUser ? {...userStore.currentUser} : {...emptyUser};
+const levelOptions = [
+    { id: 1, name: 'Level 1' },
+    { id: 2, name: 'Level 2' },
+    { id: 3, name: 'Level 3' },
+    { id: 4, name: 'Level 4' },
+]
+const statusOptions = [
+    { id: 'Active', name: 'Active' },
+    { id: 'Inactive', name: 'Inactive' },
+]
 
 const validationSchema = yup.object({
     name: yup.string().required('Name is required'),
