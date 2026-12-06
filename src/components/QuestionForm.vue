@@ -31,7 +31,7 @@ const { value: questionText } = useField<string>('question')
 const { value: choices } = useField<string[]>('choices')
 const { value: correctAnswer } = useField<string>('correctAnswer')
 
-// error ของ choices อาจอยู่ใต้ key choices หรือ choices[0], choices[1] ... หาตัวแรกที่ขึ้นต้นด้วย choices
+// error ของ choices อาจอยู่ใต้ key choices หรือ choices[0], choices[1] ... จึงหาตัวแรกที่ขึ้นต้นด้วย choices
 const choicesError = computed(() => {
   const key = Object.keys(errors.value).find((k) => k.startsWith('choices'))
   return key ? errors.value[key as keyof typeof errors.value] : ''
@@ -82,49 +82,52 @@ const onSubmit = handleSubmit((values) => {
 <template>
   <form
     @submit.prevent="onSubmit"
-    class="flex flex-col gap-4 w-full bg-zinc-100 p-6 mb-5 rounded-xl border border-gray-200"
+    class="flex flex-col gap-4 w-full bg-zinc-900 p-4 sm:p-6 mb-5 rounded-xl border border-zinc-800"
   >
-    <h2 class="text-lg text-gray-800 border-b border-gray-200 pb-3">
+    <h2 class="text-lg text-white border-b border-zinc-800 pb-3">
       {{ question ? 'Edit Question' : 'Add New Question' }}
     </h2>
 
     <div class="flex flex-col gap-1">
-      <span class="text-zinc-700 font-medium">Level</span>
+      <span class="text-zinc-400">Level</span>
       <select
-        class="w-full border border-zinc-400 rounded-xl px-3 py-2 text-zinc-800 outline-none"
+        class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white hover:border-zinc-500 rounded-xl outline-none"
         v-model="levelId"
       >
         <option disabled value="">Select Level</option>
         <option v-for="lv in levels" :key="lv.id" :value="lv.id">{{ lv.name }}</option>
       </select>
-      <p v-if="errors.levelId" class="text-red-600 text-sm">{{ errors.levelId }}</p>
+      <p v-if="errors.levelId" class="text-red-400 text-sm">{{ errors.levelId }}</p>
     </div>
 
     <div class="flex flex-col gap-1">
-      <span class="text-zinc-700 font-medium">Question</span>
+      <span class="text-zinc-400">Question</span>
       <input
-        class="w-full border border-zinc-400 rounded-xl px-3 py-2 text-zinc-800 outline-none"
+        class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white hover:border-zinc-500 rounded-xl outline-none"
         v-model="questionText"
         placeholder="Fill Question"
       />
-      <p v-if="errors.question" class="text-red-600 text-sm">{{ errors.question }}</p>
-    </div>
-
-    <div>
-      <span class="text-zinc-700 font-medium">Fill Choice of Question</span>
-      <input
-        class="w-full border border-zinc-400 rounded-xl px-3 py-2 mb-3 text-zinc-800 outline-none"
-        v-for="(choice, index) in choices"
-        :key="index"
-        v-model="choices[index]"
-      />
-      <p v-if="choicesError" class="text-red-600 text-sm">{{ choicesError }}</p>
+      <p v-if="errors.question" class="text-red-400 text-sm">{{ errors.question }}</p>
     </div>
 
     <div class="flex flex-col gap-1">
-      <span class="text-zinc-700 font-medium">Correct Answer</span>
+      <span class="text-zinc-400">Choices</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input
+          class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white hover:border-zinc-500 rounded-xl outline-none"
+          v-for="(choice, index) in choices"
+          :key="index"
+          v-model="choices[index]"
+          :placeholder="'Choice ' + (index + 1)"
+        />
+      </div>
+      <p v-if="choicesError" class="text-red-400 text-sm">{{ choicesError }}</p>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <span class="text-zinc-400">Correct Answer</span>
       <select
-        class="w-full border border-zinc-400 rounded-xl px-3 py-2 text-zinc-800 outline-none"
+        class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white hover:border-zinc-500 rounded-xl outline-none"
         v-model="correctAnswer"
       >
         <option disabled value="">Select answer</option>
@@ -132,12 +135,12 @@ const onSubmit = handleSubmit((values) => {
           <option v-if="choice" :value="choice">{{ choice }}</option>
         </template>
       </select>
-      <p v-if="errors.correctAnswer" class="text-red-600 text-sm">{{ errors.correctAnswer }}</p>
+      <p v-if="errors.correctAnswer" class="text-red-400 text-sm">{{ errors.correctAnswer }}</p>
     </div>
 
-    <div class="flex gap-3">
+    <div class="flex flex-col sm:flex-row gap-3 pt-2">
       <button
-        class="flex-1 border border-zinc-400 rounded-xl px-3 py-2 text-zinc-800 hover:bg-blue-500 hover:text-white"
+        class="flex-1 px-5 py-2 bg-blue-600 text-white hover:bg-blue-500 font-medium rounded-xl"
         type="submit"
       >
         {{ question ? 'Save Changes' : 'Add Question' }}
@@ -145,7 +148,7 @@ const onSubmit = handleSubmit((values) => {
       <button
         v-if="question"
         type="button"
-        class="px-5 border border-zinc-400 rounded-xl py-2 text-zinc-800 hover:bg-zinc-300"
+        class="px-5 py-2 bg-zinc-800 text-white hover:bg-zinc-700 font-medium rounded-xl"
         @click="emit('cancel')"
       >
         Cancel
