@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
-import type { User } from '@/types/user'
+import type { UserDTO } from '@/types/user'
 
 defineProps({
   user: {
-    type: Object as PropType<User>,
+    type: Object as PropType<UserDTO>,
     required: true
   },
   levelLabel: {

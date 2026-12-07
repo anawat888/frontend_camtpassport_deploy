@@ -1,40 +1,29 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { Question, ExamResult } from '@/types/exam'
-import { mockQuestions } from '@/mocks/questions'
+import type { ExamQuestion, ExamResult } from '@/types/exam'
+import ExamService from '@/services/ExamService'
 
 export const useExamStore = defineStore('exam', () => {
-  const questions = ref<Question[]>([])
+  const questions = ref<ExamQuestion[]>([])
   const currentIndex = ref(0)
   const userAnswers = ref<Record<number, string>>({})
   const result = ref<ExamResult | null>(null)
-
   const isResultRecorded = ref(false)
 
   const currentQuestion = computed(() => questions.value[currentIndex.value])
   const totalQuestion = computed(() => questions.value.length)
   const isLastQuestion = computed(() => currentIndex.value === questions.value.length - 1)
 
-  function randomQuestion(levelId: number): Question[] {
-    const questionForThisLevel = mockQuestions.filter((q) => q.level_id === levelId)
-
-    const shuffled = [...questionForThisLevel]
-
-    for (let i = 0; i < shuffled.length; i++) {
-      const randomIndex = Math.floor(Math.random() * shuffled.length)
-      const temp = shuffled[i]!
-      shuffled[i] = shuffled[randomIndex]!
-      shuffled[randomIndex] = temp
-    }
-    return shuffled
-  }
-
-  function loadQuestion(levelId: number) {
-    questions.value = randomQuestion(levelId)
+  // backend เลือกข้อสอบจาก level ปัจจุบันของผู้ใช้เอง ไม่ต้องส่ง level ไป
+  async function loadQuestion() {
+    questions.value = []
     currentIndex.value = 0
     userAnswers.value = {}
     result.value = null
     isResultRecorded.value = false
+
+    const response = await ExamService.getExam()
+    questions.value = response.data
   }
 
   function selectAnswer(questionId: number, choice: string) {
@@ -53,40 +42,17 @@ export const useExamStore = defineStore('exam', () => {
     }
   }
 
-  function submitExam(userId: number, levelId: number, passScore: number): ExamResult {
+  // backend ตรวจคะแนน บันทึก attempt และอัปเกรด level ให้ในครั้งเดียว
+  async function submitExam(): Promise<ExamResult> {
+    const response = await ExamService.submitExam({ answers: userAnswers.value })
+    result.value = response.data
     isResultRecorded.value = false
-    let correctCount = 0
-
-    for (const q of questions.value) {
-      if (userAnswers.value[q.id] === q.correct_answer) {
-        correctCount++
-      }
-    }
-
-    const score = Math.round((correctCount / questions.value.length) * 100)
-    const passed = score >= passScore
-
-    const sumResult: ExamResult = {
-      id: Date.now(), // Marked
-      user_id: userId,
-      level_id: levelId,
-      score,
-      result: passed ? 'pass' : 'fail',
-    }
-
-    result.value = sumResult
-    return sumResult
+    return response.data
   }
 
   function markResultRecorded() {
     isResultRecorded.value = true
   }
-
-  const Max_Level = 4
-
-  const completedAllLevels = computed(
-    () => result.value?.result === 'pass' && result.value.level_id === Max_Level,
-  )
 
   return {
     questions,
@@ -98,12 +64,10 @@ export const useExamStore = defineStore('exam', () => {
     currentQuestion,
     totalQuestion,
     isLastQuestion,
-    randomQuestion,
     loadQuestion,
     selectAnswer,
     nextQuestion,
     previousQuestion,
     submitExam,
-    completedAllLevels,
   }
 })

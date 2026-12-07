@@ -1,37 +1,70 @@
 <script setup lang="ts">
 import {useRoute,useRouter} from 'vue-router'
-import {computed, onMounted,ref } from 'vue'
+import {computed, onMounted,ref,watchEffect } from 'vue'
 import paginationNav from '@/components/PaginationNav.vue'
 import UserCard from '@/components/UserCard.vue'
-import { useUserStore } from '@/stores/user'
+import AdminUserService from '@/services/AdminUserService'
+import type { UserDTO } from '@/types/user'
+import BaseSelect from '@/components/BaseSelect.vue'
 
 
 
 
 const route = useRoute();
 const router = useRouter();
-const userStore = useUserStore();
+
 const isLoading = ref(false)
 
-onMounted(async ()=>{
-    if (!userStore.isLoaded){
+const props = defineProps({
+    page: {
+        type: Number,
+        required: true,
+    },
+})
+const perPage = 5
+const users = ref<UserDTO[]>([])
+const totalUsers = ref(0)
+
+onMounted(() => {
+    watchEffect(() => {
         isLoading.value = true
-        try{
-            await userStore.loadUsers()
-        }
-        finally{
-            isLoading.value=false
-        }
-    }
+        AdminUserService.getUsers(
+            perPage,
+            props.page,
+            (route.query.search as string) || '',
+            (route.query.province as string) || '',
+            (route.query.level as string) || '',
+        )
+            .then((response) => {
+                users.value = response.data
+                totalUsers.value = Number(response.headers['x-total-count'])
+                isLoading.value = false
+            })
+            .catch((error) => {
+                console.error('There was an error!', error)
+            })
+    })
 })
 const search = ref((route.query.search as string) || '')
 const level=ref((route.query.level as string) ||'')
 const province= ref((route.query.province as string)||'')
 
-const provinces = computed(()=>{
-    const list = userStore.users.map((u)=>u.province)
-    return Array.from(new Set(list))
-})
+const levelOptions = [
+    { id: '1', name: 'Level 1' },
+    { id: '2', name: 'Level 2' },
+    { id: '3', name: 'Level 3' },
+    { id: '4', name: 'Level 4' },
+]
+
+const provinceOptions = [
+    { id: 'Chiang Mai', name: 'Chiang Mai' },
+    { id: 'Bangkok', name: 'Bangkok' },
+    { id: 'Phuket', name: 'Phuket' },
+    { id: 'Khon Kaen', name: 'Khon Kaen' },
+    { id: 'Songkhla', name: 'Songkhla' },
+    { id: 'Nakhon Ratchasima', name: 'Nakhon Ratchasima' },
+]
+
 
 function updateFilter(){
     const query: Record<string,any>={page:1}
@@ -41,27 +74,7 @@ function updateFilter(){
     router.push({query})
 }
 
-const filteredUsers= computed(()=>{
-    return userStore.users.filter((user)=>{
-        const search=((route.query.search as string) || '').toLocaleLowerCase();
-        const fullName = `${user.name} ${user.surname}`.toLowerCase();
-        const matchSearch = !search || fullName.includes(search);
-        const level = route.query.level;
-        const matchLevel =!level||user.level === Number(level);
-        const province=route.query.province;
-        const matchProvince = !province || user.province === province;
-        return matchSearch && matchLevel && matchProvince;
-    })
-})
-
-const currentpage = computed(()=> Number(route.query.page) || 1);
-const page = 3;
-const totalPage = computed(() =>Math.ceil(filteredUsers.value.length / page)||1);
-const pagedUser=computed(()=>{
-    const start = (currentpage.value - 1) * page;
-    const end = start + page;
-    return filteredUsers.value.slice(start, end);
-});
+const totalPage = computed(() => Math.ceil(totalUsers.value / perPage) || 1);
 
 function goToUser(id: number){
     router.push({name:'admin-user',params:{id}});
@@ -72,7 +85,7 @@ function goToUser(id: number){
     <div class="px-10 pt-3">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-white text-2xl">Users</h1>
-            <div class="text-zinc-400">{{filteredUsers.length}} Users</div>
+            <div class="text-zinc-400">{{totalUsers}} Users</div>
         </div>
 
         <div class="flex gap-2 items-center">
@@ -81,18 +94,9 @@ function goToUser(id: number){
                 
             </div>
             
-            <select v-model="level" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl">
-                <option value="">Level</option>
-                <option value="1">Level 1</option>
-                <option value="2">Level 2</option>
-                <option value="3">Level 3</option>
-                <option value="4">Level 4</option>
-            </select>
+            <BaseSelect v-model="level" :options="levelOptions" placeholder="Level" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl" />
 
-            <select v-model="province" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl">
-                <option value="">All Province</option>
-                <option v-for="prov in provinces" :key="prov" :value="prov">{{ prov }}</option>
-            </select>
+            <BaseSelect v-model="province" :options="provinceOptions" placeholder="All Province" @change="updateFilter" class="w-48 bg-zinc-900 border border-zinc-700  px-3 py-2 text-white hover:border-zinc-500 rounded-xl" />
         
         </div>
         <div class="bg-zinc-900 mt-6 overflow-hidden">
@@ -109,13 +113,13 @@ function goToUser(id: number){
                     <tr v-if = "isLoading">
                         <td colspan="4" class="px-4 py-10 text-center text-zinc-500">Loading users...</td>
                     </tr>
-                    <tr v-else-if="filteredUsers.length === 0">
+                    <tr v-else-if="totalUsers === 0">
                         <td colspan="4" class="px-4 py-10 text-center text-zinc-500">
                             No users found.
                         </td>
                     </tr>
                     <template v-else>
-                        <UserCard v-for="user in pagedUser" :key="user.id" :user="user" @select="goToUser"> 
+                        <UserCard v-for="user in users" :key="user.id" :user="user" @select="goToUser"> 
                         </UserCard>
                     </template>
                     
@@ -123,7 +127,7 @@ function goToUser(id: number){
             </table>
 
         </div>
-        <paginationNav v-if="!isLoading && filteredUsers.length > 0" :currentPage="currentpage" :totalPages="totalPage"/>
+        <paginationNav v-if="!isLoading && totalUsers > 0" :currentPage="props.page" :totalPages="totalPage"/>
 
     </div>
 
